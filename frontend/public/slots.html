@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Slots</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      .slot { border:1px solid #ddd; padding:10px; margin:8px 0; border-radius:6px;}
+      button { padding: 6px 10px; }
+    </style>
+  </head>
+  <body>
+    <div id="content"></div>
+    <script>
+      (async function(){
+        const params = new URLSearchParams(window.location.search);
+        const docId = params.get('doctor');
+        const content = document.getElementById('content');
+
+        if (!docId) {
+          content.innerHTML = '<p>No doctor selected.</p>';
+          return;
+        }
+
+        try {
+          // call backend directly (frontend dev uses localhost:4000)
+          const res = await fetch('http://localhost:4000/api/slots/doctor/' + encodeURIComponent(docId));
+          if (!res.ok) {
+            const err = await res.text();
+            content.innerHTML = '<p>Error loading slots: ' + err + '</p>';
+            return;
+          }
+          const slots = await res.json();
+
+          content.innerHTML = '<h2>Slots</h2>' + slots.map(s=> {
+            return `<div class="slot">
+              <div>${new Date(s.start_time).toLocaleString()} - ${new Date(s.end_time).toLocaleTimeString()}</div>
+              <div>Confirmed: ${s.confirmed} / ${s.capacity}</div>
+              <div><button data-id="${s.id}" class="book">Book</button></div>
+            </div>`;
+          }).join('');
+
+          document.querySelectorAll('.book').forEach(btn=>{
+            btn.addEventListener('click', async (e)=>{
+              const id = e.target.dataset.id;
+              const name = prompt('Your name');
+              if (!name) return alert('Name required');
+              const email = prompt('Email');
+              const phone = prompt('Phone');
+
+              try {
+                const r = await fetch('http://localhost:4000/api/appointments', {
+                  method:'POST',
+                  headers: { 'Content-Type':'application/json' },
+                  body: JSON.stringify({ slot_id: parseInt(id), patient: { name, email, phone } })
+                });
+                const data = await r.json();
+                if (r.ok) {
+                  alert('Booked! Appointment id: ' + data.id);
+                  // refresh slot list to show updated counts
+                  window.location.reload();
+                } else {
+                  alert('Error: ' + (data.error || JSON.stringify(data)));
+                }
+              } catch (err) {
+                alert('Network error: ' + err.message);
+              }
+            });
+          });
+
+        } catch (err) {
+          content.innerHTML = '<p>Unexpected error: ' + err.message + '</p>';
+        }
+      })();
+    </script>
+  </body>
+</html>

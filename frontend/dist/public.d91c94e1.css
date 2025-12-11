@@ -1,0 +1,29 @@
+body {
+  margin: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+}
+
+.card {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin: 8px 0;
+  padding: 12px;
+}
+
+button {
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.slot {
+  border-bottom: 1px solid #eee;
+  justify-content: space-between;
+  padding: 8px;
+  display: flex;
+}
+/*# sourceMappingURL=public.d91c94e1.css.map */
